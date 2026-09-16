@@ -1,0 +1,12 @@
+[
+  { "Id": 1, "WellId": 1, "WellCode": "NRD-A12", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 4210, "GasMcfPerDay": 1850, "MethanePpm": 1.8, "WaterCutPercent": 14.2, "TubingPressurePsi": 1890 },
+  { "Id": 2, "WellId": 2, "WellCode": "NRD-A14", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 0, "GasMcfPerDay": 0, "MethanePpm": 0.4, "WaterCutPercent": 100.0, "TubingPressurePsi": 2475 },
+  { "Id": 3, "WellId": 3, "WellCode": "SKG-B07", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 680, "GasMcfPerDay": 6420, "MethanePpm": 2.1, "WaterCutPercent": 8.7, "TubingPressurePsi": 2840 },
+  { "Id": 4, "WellId": 4, "WellCode": "SKG-B09", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 0, "GasMcfPerDay": 0, "MethanePpm": 0.2, "WaterCutPercent": 0.0, "TubingPressurePsi": 0 },
+  { "Id": 5, "WellId": 5, "WellCode": "VST-C03", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 3890, "GasMcfPerDay": 1380, "MethanePpm": 1.5, "WaterCutPercent": 18.6, "TubingPressurePsi": 2015 },
+  { "Id": 6, "WellId": 6, "WellCode": "VST-C05", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 0, "GasMcfPerDay": 0, "MethanePpm": 0.3, "WaterCutPercent": 0.0, "TubingPressurePsi": 1640 },
+  { "Id": 7, "WellId": 7, "WellCode": "KAT-D19", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 420, "GasMcfPerDay": 7110, "MethanePpm": 2.4, "WaterCutPercent": 6.3, "TubingPressurePsi": 3090 },
+  { "Id": 8, "WellId": 8, "WellCode": "KAT-D21", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 2760, "GasMcfPerDay": 910, "MethanePpm": 1.7, "WaterCutPercent": 22.4, "TubingPressurePsi": 1815 },
+  { "Id": 9, "WellId": 9, "WellCode": "FJR-F11", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 3310, "GasMcfPerDay": 1120, "MethanePpm": 1.9, "WaterCutPercent": 16.8, "TubingPressurePsi": 1980 },
+  { "Id": 10, "WellId": 10, "WellCode": "FJR-F13", "RecordedAt": "2026-09-16T08:00:00Z", "OilBarrelsPerDay": 0, "GasMcfPerDay": 0, "MethanePpm": 0.3, "WaterCutPercent": 100.0, "TubingPressurePsi": 2590 }
+]

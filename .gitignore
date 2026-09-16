@@ -1,0 +1,34 @@
+# Azure Developer CLI state
+.azure/
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# .NET build output
+**/bin/
+**/obj/
+**/publish/
+
+# Logs and generated deployment output
+applogs/
+*.log
+infra/main.json
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+
+# Archives
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Editor and operating system files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

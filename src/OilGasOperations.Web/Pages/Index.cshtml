@@ -1,0 +1,138 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Operations overview";
+    var producingWells = Model.Wells.Count(well => well.Status == "Producing");
+    var dailyProduction = Model.ProductionReadings.Sum(reading => reading.OilBarrelsPerDay);
+    var urgentWork = Model.WorkOrders.Count(order => order.Priority is "Critical" or "High");
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Sweden Central / North Sea portfolio</p>
+        <h1>Field operations</h1>
+        <p class="subtitle">Production health, asset availability, and maintenance priorities.</p>
+    </div>
+    <div class="freshness" aria-label="Data freshness">
+        <span class="pulse"></span>
+        Snapshot current
+    </div>
+</section>
+
+<div class="notice" role="note">
+    <strong>Demo environment</strong>
+    <span>@Model.OperationsBanner</span>
+</div>
+
+<section class="metrics" aria-label="Operating metrics">
+    <article class="metric metric-production">
+        <span>Oil production</span>
+        <strong>@dailyProduction.ToString("N0")</strong>
+        <small>barrels / day</small>
+    </article>
+    <article class="metric metric-assets">
+        <span>Assets online</span>
+        <strong>@producingWells / @Model.Wells.Count</strong>
+        <small>currently producing</small>
+    </article>
+    <article class="metric metric-maintenance">
+        <span>Priority work</span>
+        <strong>@urgentWork</strong>
+        <small>critical or high</small>
+    </article>
+    <article class="metric metric-emissions">
+        <span>Avg. methane</span>
+        <strong>@Model.ProductionReadings.Average(reading => reading.MethanePpm).ToString("N1")</strong>
+        <small>parts per million</small>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <section class="panel production-panel">
+        <header class="panel-header">
+            <div>
+                <p class="eyebrow">Last 24 hours</p>
+                <h2>Production by asset</h2>
+            </div>
+            <span class="panel-unit">BOE / day</span>
+        </header>
+        <div class="production-bars">
+            @foreach (var reading in Model.ProductionReadings.OrderByDescending(item => item.OilBarrelsPerDay))
+            {
+                var width = Math.Clamp(reading.OilBarrelsPerDay / 45, 12, 100);
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <strong>@reading.WellCode</strong>
+                        <span>@reading.RecordedAt.ToString("HH:mm 'UTC'")</span>
+                    </div>
+                    <div class="bar-track">
+                        <span class="bar-fill" style="width: @(width)%"></span>
+                    </div>
+                    <span class="bar-value">@reading.OilBarrelsPerDay.ToString("N0")</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="panel work-panel">
+        <header class="panel-header">
+            <div>
+                <p class="eyebrow">Execution queue</p>
+                <h2>Maintenance work</h2>
+            </div>
+            <span class="count-badge">@Model.WorkOrders.Count open</span>
+        </header>
+        <div class="work-list">
+            @foreach (var order in Model.WorkOrders.OrderBy(item => item.DueDate))
+            {
+                <article class="work-item">
+                    <span class="priority priority-@order.Priority.ToLowerInvariant()">@order.Priority</span>
+                    <div>
+                        <strong>@order.Title</strong>
+                        <p>@order.WellCode · @order.Discipline</p>
+                    </div>
+                    <time datetime="@order.DueDate.ToString("yyyy-MM-dd")">@order.DueDate.ToString("dd MMM")</time>
+                </article>
+            }
+        </div>
+    </section>
+</div>
+
+<section class="panel asset-panel">
+    <header class="panel-header">
+        <div>
+            <p class="eyebrow">Portfolio state</p>
+            <h2>Asset register</h2>
+        </div>
+    </header>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Type</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th>Wellhead pressure</th>
+                    <th>Next inspection</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var well in Model.Wells)
+                {
+                    <tr>
+                        <td>
+                            <a asp-page="/Wells/Details" asp-route-id="@well.Id"><strong>@well.AssetIdentifier</strong></a>
+                            <span>@well.Name</span>
+                        </td>
+                        <td>@well.WellType</td>
+                        <td>@well.FieldName</td>
+                        <td><span class="status status-@well.Status.ToLowerInvariant()">@well.Status</span></td>
+                        <td>@well.WellheadPressurePsi.ToString("N0") psi</td>
+                        <td>@well.NextInspection.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

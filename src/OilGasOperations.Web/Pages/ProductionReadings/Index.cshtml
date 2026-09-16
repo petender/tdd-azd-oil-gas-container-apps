@@ -1,0 +1,36 @@
+@page
+@model OilGasOperations.Web.Pages.ProductionReadings.IndexModel
+@{
+    ViewData["Title"] = "Production";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Deterministic snapshot</p>
+        <h1>Production readings</h1>
+        <p class="subtitle">Daily volumes, pressure, water cut, and methane observations.</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Well</th><th>Recorded</th><th>Oil</th><th>Gas</th><th>Water cut</th><th>Tubing pressure</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var reading in Model.Readings)
+                {
+                    <tr>
+                        <td><a asp-page="./Details" asp-route-id="@reading.Id"><strong>@reading.WellCode</strong></a></td>
+                        <td>@reading.RecordedAt.ToString("dd MMM yyyy HH:mm 'UTC'")</td>
+                        <td>@reading.OilBarrelsPerDay.ToString("N0") bbl/d</td>
+                        <td>@reading.GasMcfPerDay.ToString("N0") Mcf/d</td>
+                        <td>@reading.WaterCutPercent.ToString("N1")%</td>
+                        <td>@reading.TubingPressurePsi.ToString("N0") psi</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model OilGasOperations.Web.Pages.ProductionReadings.DetailsModel
+@{
+    ViewData["Title"] = $"Reading {Model.Reading.Id}";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">@Model.Reading.RecordedAt.ToString("dd MMM yyyy HH:mm 'UTC'")</p>
+        <h1>@Model.Reading.WellCode production</h1>
+        <p class="subtitle">Fictional point-in-time operating measurement.</p>
+    </div>
+    <a class="back-link" asp-page="./Index">Back to production</a>
+</section>
+
+<section class="panel detail-panel">
+    <dl class="detail-grid">
+        <div><dt>Oil rate</dt><dd>@Model.Reading.OilBarrelsPerDay.ToString("N0") bbl/d</dd></div>
+        <div><dt>Gas rate</dt><dd>@Model.Reading.GasMcfPerDay.ToString("N0") Mcf/d</dd></div>
+        <div><dt>Water cut</dt><dd>@Model.Reading.WaterCutPercent.ToString("N1")%</dd></div>
+        <div><dt>Tubing pressure</dt><dd>@Model.Reading.TubingPressurePsi.ToString("N0") psi</dd></div>
+        <div><dt>Methane</dt><dd>@Model.Reading.MethanePpm.ToString("N1") ppm</dd></div>
+    </dl>
+</section>

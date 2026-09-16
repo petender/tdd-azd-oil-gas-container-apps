@@ -1,0 +1,43 @@
+@page
+@model OilGasOperations.Web.Pages.Wells.IndexModel
+@{
+    ViewData["Title"] = "Wells";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Fictional portfolio</p>
+        <h1>Well register</h1>
+        <p class="subtitle">Current operating state and integrity inspection schedule.</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Well</th>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Depth</th>
+                    <th>Wellhead pressure</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var well in Model.Wells)
+                {
+                    <tr>
+                        <td><a asp-page="./Details" asp-route-id="@well.Id"><strong>@well.AssetIdentifier</strong></a><span>@well.Name</span></td>
+                        <td>@well.FieldName</td>
+                        <td>@well.WellType</td>
+                        <td><span class="status status-@well.Status.ToLowerInvariant()">@well.Status</span></td>
+                        <td>@well.DepthMeters.ToString("N0") m</td>
+                        <td>@well.WellheadPressurePsi.ToString("N0") psi</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

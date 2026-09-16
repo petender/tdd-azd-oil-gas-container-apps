@@ -1,0 +1,12 @@
+[
+  { "Id": 1, "AssetIdentifier": "NRD-A12", "Name": "Nordhaven A-12", "FieldName": "Nordhaven", "WellType": "Oil producer", "Status": "Producing", "DepthMeters": 3240, "WellheadPressurePsi": 2180, "NextInspection": "2026-10-18" },
+  { "Id": 2, "AssetIdentifier": "NRD-A14", "Name": "Nordhaven A-14", "FieldName": "Nordhaven", "WellType": "Water injector", "Status": "Producing", "DepthMeters": 3185, "WellheadPressurePsi": 2640, "NextInspection": "2026-11-03" },
+  { "Id": 3, "AssetIdentifier": "SKG-B07", "Name": "Skagen B-07", "FieldName": "Skagen", "WellType": "Gas producer", "Status": "Producing", "DepthMeters": 2890, "WellheadPressurePsi": 3015, "NextInspection": "2026-10-29" },
+  { "Id": 4, "AssetIdentifier": "SKG-B09", "Name": "Skagen B-09", "FieldName": "Skagen", "WellType": "Oil producer", "Status": "Maintenance", "DepthMeters": 2975, "WellheadPressurePsi": 0, "NextInspection": "2026-09-22" },
+  { "Id": 5, "AssetIdentifier": "VST-C03", "Name": "Vester C-03", "FieldName": "Vester Deep", "WellType": "Oil producer", "Status": "Producing", "DepthMeters": 3710, "WellheadPressurePsi": 2355, "NextInspection": "2026-12-08" },
+  { "Id": 6, "AssetIdentifier": "VST-C05", "Name": "Vester C-05", "FieldName": "Vester Deep", "WellType": "Gas injector", "Status": "Standby", "DepthMeters": 3655, "WellheadPressurePsi": 1840, "NextInspection": "2026-11-19" },
+  { "Id": 7, "AssetIdentifier": "KAT-D19", "Name": "Kattegat D-19", "FieldName": "Kattegat", "WellType": "Gas producer", "Status": "Producing", "DepthMeters": 2410, "WellheadPressurePsi": 3270, "NextInspection": "2027-01-12" },
+  { "Id": 8, "AssetIdentifier": "KAT-D21", "Name": "Kattegat D-21", "FieldName": "Kattegat", "WellType": "Oil producer", "Status": "Producing", "DepthMeters": 2525, "WellheadPressurePsi": 2095, "NextInspection": "2026-12-17" },
+  { "Id": 9, "AssetIdentifier": "FJR-F11", "Name": "Fjord F-11", "FieldName": "Fjord West", "WellType": "Oil producer", "Status": "Producing", "DepthMeters": 3420, "WellheadPressurePsi": 2265, "NextInspection": "2026-10-07" },
+  { "Id": 10, "AssetIdentifier": "FJR-F13", "Name": "Fjord F-13", "FieldName": "Fjord West", "WellType": "Water injector", "Status": "Standby", "DepthMeters": 3380, "WellheadPressurePsi": 2785, "NextInspection": "2026-11-26" }
+]

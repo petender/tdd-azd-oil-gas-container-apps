@@ -1,0 +1,12 @@
+[
+  { "Id": 1, "WellId": 4, "WellCode": "SKG-B09", "Title": "Replace electric submersible pump seal", "Discipline": "Mechanical", "Priority": "Critical", "Status": "In progress", "DueDate": "2026-09-18", "EstimatedHours": 18 },
+  { "Id": 2, "WellId": 3, "WellCode": "SKG-B07", "Title": "Inspect subsea control module", "Discipline": "Subsea", "Priority": "High", "Status": "Scheduled", "DueDate": "2026-09-22", "EstimatedHours": 12 },
+  { "Id": 3, "WellId": 1, "WellCode": "NRD-A12", "Title": "Calibrate multiphase flow meter", "Discipline": "Instrumentation", "Priority": "Medium", "Status": "Planned", "DueDate": "2026-09-25", "EstimatedHours": 6 },
+  { "Id": 4, "WellId": 7, "WellCode": "KAT-D19", "Title": "Function-test surface safety valve", "Discipline": "Process safety", "Priority": "High", "Status": "Scheduled", "DueDate": "2026-09-27", "EstimatedHours": 8 },
+  { "Id": 5, "WellId": 5, "WellCode": "VST-C03", "Title": "Sample annulus pressure", "Discipline": "Well integrity", "Priority": "Medium", "Status": "Planned", "DueDate": "2026-10-02", "EstimatedHours": 4 },
+  { "Id": 6, "WellId": 9, "WellCode": "FJR-F11", "Title": "Service chemical injection skid", "Discipline": "Mechanical", "Priority": "Medium", "Status": "Planned", "DueDate": "2026-10-06", "EstimatedHours": 10 },
+  { "Id": 7, "WellId": 2, "WellCode": "NRD-A14", "Title": "Verify injection profile", "Discipline": "Reservoir", "Priority": "Low", "Status": "Backlog", "DueDate": "2026-10-11", "EstimatedHours": 5 },
+  { "Id": 8, "WellId": 8, "WellCode": "KAT-D21", "Title": "Renew wellhead corrosion coating", "Discipline": "Inspection", "Priority": "Medium", "Status": "Scheduled", "DueDate": "2026-10-15", "EstimatedHours": 16 },
+  { "Id": 9, "WellId": 6, "WellCode": "VST-C05", "Title": "Pressure-test gas injection line", "Discipline": "Pipeline", "Priority": "High", "Status": "Planned", "DueDate": "2026-10-19", "EstimatedHours": 14 },
+  { "Id": 10, "WellId": 10, "WellCode": "FJR-F13", "Title": "Inspect downhole safety valve", "Discipline": "Well services", "Priority": "Low", "Status": "Backlog", "DueDate": "2026-10-24", "EstimatedHours": 20 }
+]

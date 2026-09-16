@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model OilGasOperations.Web.Pages.Wells.DetailsModel
+@{
+    ViewData["Title"] = Model.Well.AssetIdentifier;
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">@Model.Well.FieldName field</p>
+        <h1>@Model.Well.AssetIdentifier</h1>
+        <p class="subtitle">@Model.Well.Name</p>
+    </div>
+    <a class="back-link" asp-page="./Index">Back to wells</a>
+</section>
+
+<section class="panel detail-panel">
+    <dl class="detail-grid">
+        <div><dt>Status</dt><dd><span class="status status-@Model.Well.Status.ToLowerInvariant()">@Model.Well.Status</span></dd></div>
+        <div><dt>Completion</dt><dd>@Model.Well.WellType</dd></div>
+        <div><dt>Measured depth</dt><dd>@Model.Well.DepthMeters.ToString("N0") m</dd></div>
+        <div><dt>Wellhead pressure</dt><dd>@Model.Well.WellheadPressurePsi.ToString("N0") psi</dd></div>
+        <div><dt>Next inspection</dt><dd>@Model.Well.NextInspection.ToString("dd MMM yyyy")</dd></div>
+    </dl>
+</section>

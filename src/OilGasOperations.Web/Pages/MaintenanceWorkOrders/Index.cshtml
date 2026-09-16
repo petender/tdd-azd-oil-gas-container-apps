@@ -1,0 +1,36 @@
+@page
+@model OilGasOperations.Web.Pages.MaintenanceWorkOrders.IndexModel
+@{
+    ViewData["Title"] = "Maintenance";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Read-only execution queue</p>
+        <h1>Maintenance work orders</h1>
+        <p class="subtitle">Integrity, inspection, and production-support work across the portfolio.</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Work order</th><th>Well</th><th>Discipline</th><th>Priority</th><th>Status</th><th>Due</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.WorkOrders)
+                {
+                    <tr>
+                        <td><a asp-page="./Details" asp-route-id="@order.Id"><strong>@order.Title</strong></a></td>
+                        <td>@order.WellCode</td>
+                        <td>@order.Discipline</td>
+                        <td><span class="priority priority-@order.Priority.ToLowerInvariant()">@order.Priority</span></td>
+                        <td>@order.Status</td>
+                        <td>@order.DueDate.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

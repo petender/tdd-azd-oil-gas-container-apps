@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model OilGasOperations.Web.Pages.MaintenanceWorkOrders.DetailsModel
+@{
+    ViewData["Title"] = $"Work order {Model.WorkOrder.Id}";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">@Model.WorkOrder.WellCode / @Model.WorkOrder.Discipline</p>
+        <h1>@Model.WorkOrder.Title</h1>
+        <p class="subtitle">Fictional maintenance execution record.</p>
+    </div>
+    <a class="back-link" asp-page="./Index">Back to maintenance</a>
+</section>
+
+<section class="panel detail-panel">
+    <dl class="detail-grid">
+        <div><dt>Priority</dt><dd><span class="priority priority-@Model.WorkOrder.Priority.ToLowerInvariant()">@Model.WorkOrder.Priority</span></dd></div>
+        <div><dt>Status</dt><dd>@Model.WorkOrder.Status</dd></div>
+        <div><dt>Discipline</dt><dd>@Model.WorkOrder.Discipline</dd></div>
+        <div><dt>Due date</dt><dd>@Model.WorkOrder.DueDate.ToString("dd MMM yyyy")</dd></div>
+        <div><dt>Estimated effort</dt><dd>@Model.WorkOrder.EstimatedHours hours</dd></div>
+    </dl>
+</section>
