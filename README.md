@@ -10,7 +10,9 @@ Registry, and Azure Monitor observability.
 
 The template deploys an external Azure Container Apps environment connected to a virtual network. Dedicated private
 endpoints and private DNS zones protect Key Vault and Container Registry traffic. A user-assigned managed identity
-pulls the application image and reads the optional demo banner secret without credentials in source control.
+pulls the application image and reads the optional demo banner secret without credentials in source control. A
+separate management subnet hosts a Windows jump host reachable through Azure Bastion Developer, with outbound
+traffic egressing through a NAT Gateway.
 
 ## Azure Resources
 
@@ -18,6 +20,9 @@ pulls the application image and reads the optional demo banner secret without cr
 - Azure Container Registry Premium
 - Azure Key Vault Standard
 - Virtual network, private endpoints, and private DNS zones
+- Management subnet with a Windows management VM (Standard_B2ats_v2, Trusted Launch), Azure Bastion Developer,
+  a NAT Gateway with a single Standard static public IP, and a network security group using the built-in
+  default rules only
 - User-assigned managed identity and scoped role assignments
 - Log Analytics, Application Insights, an action group, and a metric alert
 
@@ -26,7 +31,25 @@ pulls the application image and reads the optional demo banner secret without cr
 - An Azure subscription with permission to create resources and role assignments
 - [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
 - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
+- [PowerShell 7+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)
+  for the cross-platform Docker preflight hook
 - Docker-compatible container build tooling
+
+Before `azd up`, provide a strong password for the management VM local administrator via
+`MANAGEMENT_VM_ADMIN_PASSWORD`. The Bicep parameter build fails immediately if the value is missing, so nothing is
+committed with a default. Set it only for the current shell so it is not persisted:
+
+```powershell
+$env:MANAGEMENT_VM_ADMIN_PASSWORD = Read-Host -MaskInput "Management VM admin password"
+```
+
+Optionally override the local admin username by setting `MANAGEMENT_VM_ADMIN_USERNAME` (default `azureadmin`;
+avoid reserved names such as `administrator`, `admin`, or `root`).
+
+An `azd` root `preup` hook (`scripts/Ensure-Docker.ps1`) verifies the Docker CLI and engine on Windows, macOS, and
+Linux before provisioning. If the engine is not responding it attempts a non-interactive, platform-appropriate
+startup and waits up to two minutes for readiness. The script never installs Docker, never requests elevation,
+and never prompts. A matching service `prebuild` hook guards direct `azd deploy` invocations.
 
 ## Deploy
 
@@ -39,7 +62,9 @@ azd auth login
 azd env new <environment-name>
 azd env set AZURE_LOCATION swedencentral
 azd env set ACR_REMOTE_BUILD_BOOTSTRAP true
+$env:MANAGEMENT_VM_ADMIN_PASSWORD = Read-Host -MaskInput "Management VM admin password"
 azd up
+Remove-Item Env:MANAGEMENT_VM_ADMIN_PASSWORD
 
 $registryName = azd env get-value AZURE_CONTAINER_REGISTRY_NAME
 $resourceGroup = azd env get-value AZURE_RESOURCE_GROUP
@@ -62,6 +87,25 @@ Remove-Item Env:DEMO_SECRET_VALUE
 
 Set `AZURE_ALERT_EMAIL` in the same process when email alert delivery is required. The action group and metric alert
 are deployed without an email receiver when the variable is unset.
+
+## Manage the deployment
+
+A Windows Server 2025 management VM (`Standard_B2ats_v2`) is deployed inside the private VNet and reachable
+through Azure Bastion Developer. The VM has no public IP; outbound access uses the NAT Gateway. The VM's
+system-assigned managed identity is granted `Reader` at the resource group and `AcrPull` on ACR plus
+`Key Vault Secrets User` on Key Vault so validation scripts can enumerate resources and reach the private
+endpoints.
+
+Connect using the Azure portal after `azd up` completes:
+
+1. Open the resource group in the [Azure portal](https://portal.azure.com/).
+2. Select the management VM (name starts with `vm-mgmt-`).
+3. Choose **Connect > Bastion** and sign in with the local username and the `MANAGEMENT_VM_ADMIN_PASSWORD` value.
+
+Bastion Developer is browser-based, supports one session at a time, and does not support Microsoft Entra RDP
+sign-in — the local Windows password is required. See
+[04-management-vm-implementation.md](./04-management-vm-implementation.md) for the full architecture, module
+versions, RBAC scopes, and the reasoning behind the NSG and VM SKU choices.
 
 ## Validate
 

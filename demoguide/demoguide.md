@@ -100,6 +100,33 @@ az network private-endpoint list `
 Explain that the runtime identity pulls a known image from the private registry and that both dependency paths use
 Private Link.
 
+### Management VM and Bastion Developer
+
+Show that the private management path exists without exposing RDP publicly. The VM has no public IP, egresses
+through NAT Gateway, and is only reachable through Azure Bastion Developer with local Windows credentials
+(Microsoft Entra RDP sign-in is not supported on the Developer SKU).
+
+```powershell
+$vmName = azd env get-value managementVmName
+$bastionName = azd env get-value bastionHostName
+
+az vm show `
+  --resource-group $resourceGroup `
+  --name $vmName `
+  --query "{privateIp:privateIps,power:powerState,secureBoot:securityProfile.uefiSettings.secureBootEnabled,vTpm:securityProfile.uefiSettings.vTpmEnabled}" `
+  -d -o json
+
+az network bastion show `
+  --resource-group $resourceGroup `
+  --name $bastionName `
+  --query "{sku:sku.name,state:provisioningState}" `
+  -o json
+```
+
+Expected result: the VM is `running`, has a private IP inside the management subnet, and Bastion is `Succeeded`
+on the `Developer` SKU. From the Azure portal, choose **Connect > Bastion** on the VM to open a browser RDP
+session using the `MANAGEMENT_VM_ADMIN_PASSWORD` value supplied at deployment time.
+
 ## Reliability and Monitoring
 
 Show the active revision, traffic assignment, health probes, Application Insights, and the restart alert:

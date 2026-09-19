@@ -46,6 +46,9 @@ param containerAppsSubnetAddressPrefix string = '10.20.0.0/23'
 @description('Subnet used only for private endpoints.')
 param privateEndpointSubnetAddressPrefix string = '10.20.2.0/24'
 
+@description('Dedicated management subnet for the Windows operations VM and Bastion Developer access path.')
+param managementSubnetAddressPrefix string = '10.20.3.0/27'
+
 @description('Maximum daily Log Analytics ingestion in GB.')
 param logAnalyticsDailyQuotaGb string = '1'
 
@@ -63,6 +66,19 @@ param zoneRedundant bool = true
 @description('Temporarily allow the Microsoft-hosted ACR quick build. Disable immediately after application deployment.')
 param allowAcrRemoteBuildBootstrap bool = false
 
+@description('Size of the Windows management VM. Standard_B2ats_v2 (2 vCPU / 1 GiB, Gen2, Trusted Launch) is the smallest unrestricted burstable candidate in Sweden Central; Standard_B1s returned NotAvailableForSubscription during a live SKU check.')
+param managementVmSize string = 'Standard_B2ats_v2'
+
+@description('Administrator username for the management VM. Avoid reserved Windows names such as admin or administrator.')
+@minLength(1)
+@maxLength(20)
+param managementVmAdminUsername string = 'azureadmin'
+
+@secure()
+@minLength(12)
+@description('Administrator password for the management VM. Populate via the MANAGEMENT_VM_ADMIN_PASSWORD environment variable; never commit a value.')
+param managementVmAdminPassword string
+
 var uniqueSuffix = uniqueString(resourceGroup().id)
 var shortProjectName = 'ogca'
 var tags = {
@@ -75,6 +91,7 @@ var tags = {
 var virtualNetworkName = 'vnet-${shortProjectName}-${environment}'
 var containerAppsSubnetName = 'snet-container-apps-${environment}'
 var privateEndpointSubnetName = 'snet-private-endpoints-${environment}'
+var managementSubnetName = 'snet-management-${environment}'
 var logAnalyticsWorkspaceName = 'log-${shortProjectName}-${environment}'
 var applicationInsightsName = 'appi-${shortProjectName}-${environment}'
 var managedIdentityName = 'id-${shortProjectName}-${environment}'
@@ -98,6 +115,11 @@ var privateEndpointSubnetResourceId = resourceId(
   virtualNetworkName,
   privateEndpointSubnetName
 )
+var managementSubnetResourceId = resourceId(
+  'Microsoft.Network/virtualNetworks/subnets',
+  virtualNetworkName,
+  managementSubnetName
+)
 var logAnalyticsWorkspaceResourceId = resourceId(
   'Microsoft.OperationalInsights/workspaces',
   logAnalyticsWorkspaceName
@@ -113,10 +135,55 @@ var keyVaultAdministratorRoleId = '00482a5a-887f-4fb3-b363-3b7fe8e74483'
 var acrPullRoleId = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
 var acrPushRoleId = '8311e382-0749-4cb8-b61a-304f252e45ec'
 var monitoringMetricsPublisherRoleId = '3913510d-42f4-4e42-8a64-420c390055eb'
+var readerRoleId = 'acdd72a7-3385-48ef-bd42-f606fba81ae7'
+
+var managementVmName = take('vm-mgmt-${shortProjectName}-${environment}', 15)
+var managementNicName = 'nic-mgmt-${shortProjectName}-${environment}'
+var managementNsgName = 'nsg-mgmt-${shortProjectName}-${environment}'
+var managementNatGatewayName = 'ng-mgmt-${shortProjectName}-${environment}'
+var managementNatPublicIpName = 'pip-natmgmt-${shortProjectName}-${environment}'
+var bastionHostName = 'bas-${shortProjectName}-${environment}'
 
 resource resourceGroupTags 'Microsoft.Resources/tags@2024-03-01' = {
   name: 'default'
   properties: {
+    tags: tags
+  }
+}
+
+// Custom securityRules removed: both AVM 0.5.3 (API 2025-05-01) and 0.5.2 (API 2023-11-01)
+// rejected our Allow rules with SecurityRuleInvalidAccessType. Rely on built-in default rules:
+// inbound DenyAll blocks Internet/RDP, AllowVNetInBound supports Bastion Developer tunnel;
+// outbound AllowVNetOutBound + AllowInternetOutBound reach Azure services through NAT Gateway.
+module managementNsg 'br/public:avm/res/network/network-security-group:0.5.2' = if (phase == 'all') {
+  params: {
+    name: managementNsgName
+    location: location
+    tags: tags
+  }
+}
+
+module managementNatPublicIp 'br/public:avm/res/network/public-ip-address:0.13.0' = if (phase == 'all') {
+  params: {
+    name: managementNatPublicIpName
+    location: location
+    skuName: 'Standard'
+    skuTier: 'Regional'
+    publicIPAllocationMethod: 'Static'
+    availabilityZones: [1, 2, 3]
+    tags: tags
+  }
+}
+
+module managementNatGateway 'br/public:avm/res/network/nat-gateway:2.1.1' = if (phase == 'all') {
+  params: {
+    name: managementNatGatewayName
+    location: location
+    availabilityZone: -1
+    idleTimeoutInMinutes: 10
+    publicIpResourceIds: [
+      managementNatPublicIp!.outputs.resourceId
+    ]
     tags: tags
   }
 }
@@ -137,6 +204,18 @@ module virtualNetwork 'br/public:avm/res/network/virtual-network:0.10.2' = if (p
         addressPrefix: privateEndpointSubnetAddressPrefix
         privateEndpointNetworkPolicies: 'Disabled'
       }
+      union(
+        {
+          name: managementSubnetName
+          addressPrefix: managementSubnetAddressPrefix
+        },
+        phase == 'all'
+          ? {
+              natGatewayResourceId: managementNatGateway!.outputs.resourceId
+              networkSecurityGroupResourceId: managementNsg!.outputs.resourceId
+            }
+          : {}
+      )
     ]
     tags: tags
   }
@@ -583,6 +662,137 @@ module containerAppRestartAlert 'br/public:avm/res/insights/metric-alert:0.4.1' 
   dependsOn: [containerApp]
 }
 
+module bastionHost 'br/public:avm/res/network/bastion-host:0.8.2' = if (phase == 'all') {
+  params: {
+    name: bastionHostName
+    location: location
+    virtualNetworkResourceId: virtualNetwork!.outputs.resourceId
+    skuName: 'Developer'
+    tags: tags
+  }
+}
+
+module managementVm 'br/public:avm/res/compute/virtual-machine:0.22.3' = if (phase == 'all') {
+  params: {
+    name: managementVmName
+    location: location
+    availabilityZone: -1
+    vmSize: managementVmSize
+    osType: 'Windows'
+    adminUsername: managementVmAdminUsername
+    adminPassword: managementVmAdminPassword
+    computerName: managementVmName
+    imageReference: {
+      publisher: 'MicrosoftWindowsServer'
+      offer: 'WindowsServer'
+      sku: '2025-datacenter-azure-edition'
+      version: 'latest'
+    }
+    osDisk: {
+      caching: 'ReadWrite'
+      createOption: 'FromImage'
+      deleteOption: 'Delete'
+      diskSizeGB: 128
+      managedDisk: {
+        storageAccountType: 'StandardSSD_LRS'
+      }
+    }
+    nicConfigurations: [
+      {
+        name: managementNicName
+        deleteOption: 'Delete'
+        enableAcceleratedNetworking: false
+        ipConfigurations: [
+          {
+            name: 'ipconfig1'
+            subnetResourceId: managementSubnetResourceId
+          }
+        ]
+      }
+    ]
+    securityType: 'TrustedLaunch'
+    secureBootEnabled: true
+    vTpmEnabled: true
+    encryptionAtHost: false
+    bootDiagnostics: true
+    managedIdentities: {
+      systemAssigned: true
+    }
+    enableAutomaticUpdates: true
+    patchMode: 'AutomaticByPlatform'
+    extensionAntiMalwareConfig: {
+      enabled: false
+    }
+    tags: tags
+  }
+  dependsOn: [
+    bastionHost
+  ]
+}
+
+resource managementVmReaderRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (phase == 'all') {
+  name: guid(resourceGroup().id, 'management-vm-reader', managementVmName)
+  scope: resourceGroup()
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', readerRoleId)
+    principalId: managementVm!.outputs.systemAssignedMIPrincipalId!
+    principalType: 'ServicePrincipal'
+    description: 'Allow the management VM identity to enumerate resource-group scoped resources for validation scripts.'
+  }
+}
+
+resource managementKeyVaultResource 'Microsoft.KeyVault/vaults@2024-11-01' existing = if (phase == 'all') {
+  name: keyVaultName
+}
+
+resource managementVmKeyVaultRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (phase == 'all') {
+  name: guid(keyVaultResourceId, 'management-vm-kv-secrets-user', managementVmName)
+  scope: managementKeyVaultResource
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', keyVaultSecretsUserRoleId)
+    principalId: managementVm!.outputs.systemAssignedMIPrincipalId!
+    principalType: 'ServicePrincipal'
+    description: 'Allow the management VM identity to read Key Vault secrets for validation.'
+  }
+  dependsOn: [
+    keyVault
+  ]
+}
+
+resource managementContainerRegistryResource 'Microsoft.ContainerRegistry/registries@2023-11-01-preview' existing = if (phase == 'all') {
+  name: containerRegistryName
+}
+
+resource managementVmAcrPullRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (phase == 'all') {
+  name: guid(containerRegistryResourceId, 'management-vm-acrpull', managementVmName)
+  scope: managementContainerRegistryResource
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', acrPullRoleId)
+    principalId: managementVm!.outputs.systemAssignedMIPrincipalId!
+    principalType: 'ServicePrincipal'
+    description: 'Allow the management VM identity to pull container images for validation.'
+  }
+  dependsOn: [
+    containerRegistry
+  ]
+}
+
+resource managementVmResource 'Microsoft.Compute/virtualMachines@2024-07-01' existing = {
+  name: managementVmName
+}
+
+resource managementVmDeployerReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (phase == 'all' && !empty(principalId)) {
+  name: guid(resourceGroup().id, managementVmName, principalId, 'deployer-vm-reader')
+  scope: managementVmResource
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', readerRoleId)
+    principalId: principalId
+    principalType: 'User'
+    description: 'Reader on management VM so the deploying user can enumerate it for portal Bastion discovery. NIC visibility comes from resource-group Reader (if held) or VM Reader plus caller permissions; a NIC-scoped Reader assignment was intentionally omitted to avoid ARM eager-lookup ordering issues.'
+  }
+  dependsOn: [managementVm]
+}
+
 @description('Stable suffix used by every globally unique resource name.')
 output uniqueSuffix string = uniqueSuffix
 
@@ -610,3 +820,22 @@ output AZURE_CONTAINER_APP_NAME string = containerAppName
 
 @description('Resource group containing the deployed Container App.')
 output AZURE_CONTAINER_APP_RESOURCE_GROUP string = resourceGroup().name
+
+@description('Name of the Windows management VM when the management plane is deployed.')
+output managementVmName string = phase == 'all' ? managementVm!.outputs.name : ''
+
+@description('Private IP address of the management VM primary NIC.')
+output managementVmPrivateIp string = phase == 'all'
+  ? managementVm!.outputs.nicConfigurations[0].ipConfigurations[0].privateIP!
+  : ''
+
+@description('Name of the Azure Bastion Developer resource used to connect to the management VM.')
+output bastionHostName string = phase == 'all' ? bastionHost!.outputs.name : ''
+
+@description('Resource ID of the Azure Bastion Developer resource.')
+output bastionHostResourceId string = phase == 'all' ? bastionHost!.outputs.resourceId : ''
+
+@description('Azure portal deep link to open a Bastion session for the management VM.')
+output managementVmPortalUrl string = phase == 'all'
+  ? 'https://portal.azure.com/#@/resource${managementVm!.outputs.resourceId}/connect'
+  : ''

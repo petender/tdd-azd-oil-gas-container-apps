@@ -13,3 +13,5 @@ param minReplicas = 1
 param maxReplicas = 3
 param zoneRedundant = true
 param allowAcrRemoteBuildBootstrap = bool(readEnvironmentVariable('ACR_REMOTE_BUILD_BOOTSTRAP', 'false'))
+param managementVmAdminUsername = readEnvironmentVariable('MANAGEMENT_VM_ADMIN_USERNAME', 'azureadmin')
+param managementVmAdminPassword = readEnvironmentVariable('MANAGEMENT_VM_ADMIN_PASSWORD')

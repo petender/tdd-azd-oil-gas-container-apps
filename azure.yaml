@@ -4,6 +4,12 @@ metadata:
 infra:
   provider: bicep
   path: ./infra
+hooks:
+  preup:
+    shell: pwsh
+    run: ./scripts/Ensure-Docker.ps1
+    interactive: false
+    continueOnError: false
 services:
   web:
     project: ./src/OilGasOperations.Web
@@ -13,3 +19,9 @@ services:
       path: ./Dockerfile
       context: .
       remoteBuild: true
+    hooks:
+      prebuild:
+        shell: pwsh
+        run: ../../scripts/Ensure-Docker.ps1
+        interactive: false
+        continueOnError: false
