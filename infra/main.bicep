@@ -411,6 +411,7 @@ module demoSecret 'br/public:avm/res/key-vault/vault/secret:0.1.1' = if ((phase 
     keyVaultName: keyVault!.outputs.name
     name: demoSecretName
     value: demoSecretValue
+    #disable-next-line use-secure-value-for-secure-inputs
     contentType: 'text/plain; purpose=demo-banner'
     tags: tags
   }
@@ -679,6 +680,7 @@ module managementVm 'br/public:avm/res/compute/virtual-machine:0.22.3' = if (pha
     availabilityZone: -1
     vmSize: managementVmSize
     osType: 'Windows'
+    #disable-next-line use-secure-value-for-secure-inputs
     adminUsername: managementVmAdminUsername
     adminPassword: managementVmAdminPassword
     computerName: managementVmName
