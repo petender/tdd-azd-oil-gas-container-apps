@@ -1,6 +1,7 @@
 # Demo Guide - Oil and Gas Operations on Azure Container Apps
 
-This guide demonstrates a secure, observable .NET operations application using fictional Contoso data.
+This guide demonstrates an observable .NET operations application using fictional Contoso data. Its public,
+unauthenticated application ingress is intended for demonstration, not production.
 
 ## Prepare the Demo
 
