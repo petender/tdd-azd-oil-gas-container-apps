@@ -1,8 +1,9 @@
 # Oil and Gas Operations on Azure Container Apps
 
-A secure .NET 10 operations demo that presents fictional well, production, and maintenance data. The application
+A .NET 10 operations demo that presents fictional well, production, and maintenance data. The application
 runs on Azure Container Apps and uses managed identity, private access to Azure Key Vault and Azure Container
-Registry, and Azure Monitor observability.
+Registry, and Azure Monitor observability. The application ingress is public and unauthenticated; use fictional
+data only and do not treat this configuration as production-ready.
 
 ![Contoso Field Operations homepage](./demoguide/images/homepage.png)
 
@@ -53,8 +54,10 @@ and never prompts. A matching service `prebuild` hook guards direct `azd deploy`
 
 ## Deploy
 
-The remote Container Registry build uses temporary bootstrap access. The commands below disable public registry
-access again after deployment.
+The remote Container Registry build uses temporary public bootstrap access. The commands below disable public
+registry access again after deployment. **Run the cleanup even if `azd up` fails or is interrupted.** If the
+resource names are unavailable, find the registry in the Azure portal and disable its public access there.
+Verify that public access is disabled; a failed cleanup leaves the registry publicly reachable.
 
 ```powershell
 az login
@@ -63,9 +66,14 @@ azd env new <environment-name>
 azd env set AZURE_LOCATION swedencentral
 azd env set ACR_REMOTE_BUILD_BOOTSTRAP true
 $env:MANAGEMENT_VM_ADMIN_PASSWORD = Read-Host -MaskInput "Management VM admin password"
+# Optional: set this before azd up to create the demo banner secret.
+# $env:DEMO_SECRET_VALUE = Read-Host -MaskInput "Demo banner"
 azd up
+$deploymentExitCode = $LASTEXITCODE
 Remove-Item Env:MANAGEMENT_VM_ADMIN_PASSWORD
+Remove-Item Env:DEMO_SECRET_VALUE -ErrorAction SilentlyContinue
 
+# Run this cleanup even if azd up failed.
 $registryName = azd env get-value AZURE_CONTAINER_REGISTRY_NAME
 $resourceGroup = azd env get-value AZURE_RESOURCE_GROUP
 azd env set ACR_REMOTE_BUILD_BOOTSTRAP false
@@ -75,15 +83,13 @@ az acr update `
   --public-network-enabled false `
   --default-action Deny `
   --allow-exports false
+if ($LASTEXITCODE -ne 0) { throw "Registry lockdown failed. Disable public access in the portal immediately." }
+if ($deploymentExitCode -ne 0) { throw "azd up failed; check its output before retrying." }
 ```
 
-To set the optional demo banner without storing its value, expose it only to the `azd` process:
-
-```powershell
-$env:DEMO_SECRET_VALUE = Read-Host -MaskInput "Demo banner"
-azd up
-Remove-Item Env:DEMO_SECRET_VALUE
-```
+For a subsequent remote build, temporarily enable bootstrap access again and repeat the cleanup. Every
+`azd up` also needs the management VM password supplied again. Do not persist either password or banner in
+the azd environment.
 
 Set `AZURE_ALERT_EMAIL` in the same process when email alert delivery is required. The action group and metric alert
 are deployed without an email receiver when the variable is unset.
